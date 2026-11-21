@@ -23,7 +23,7 @@ namespace OpenIris
     /// In visible light the pupil is hard to see, so the iris center stands in for the pupil center
     /// and the iris diameter for the pupil size.
     /// </remarks>
-    [Export(typeof(EyeTrackingPipelineBase)), PluginDescription("Webcam iris", typeof(EyeTrackingPipelineSettings))]
+    [Export(typeof(EyeTrackingPipelineBase)), PluginDescription("Webcam iris", typeof(EyeTrackingPipelineWebcamIrisSettings))]
     public sealed class EyeTrackingPipelineWebcamIris : EyeTrackingPipelineBase
     {
         private IrisLandmarks? irisLandmarks;
@@ -59,6 +59,11 @@ namespace OpenIris
                     Upper = eye.UpperEyelid,
                     Lower = eye.LowerEyelid,
                 },
+
+                // The gaze network, run by the first eye to get here.
+                Appearance = (Settings as EyeTrackingPipelineWebcamIrisSettings)?.AppearanceGaze == true
+                    ? (imageEye.ImageSourceData as EyeCrop)?.Appearance?.GetEmbedding(() => AppearanceNetwork.Shared)
+                    : null,
             };
 
             return (data, null);
@@ -69,5 +74,19 @@ namespace OpenIris
             irisLandmarks?.Dispose();
             base.Dispose();
         }
+    }
+
+    /// <summary>
+    /// Settings of the Webcam iris pipeline.
+    /// </summary>
+    [Serializable]
+    public class EyeTrackingPipelineWebcamIrisSettings : EyeTrackingPipelineSettings
+    {
+        [System.ComponentModel.Category("Appearance gaze"), System.ComponentModel.Description(
+            "Also run the eye-embedding network of saccade.js on an image of both eyes, for the N-point calibration with the signal " +
+            "source Appearance, which maps the network's output to the gaze instead of the iris. About 5 ms per frame on the graphics " +
+            "card (DirectML); without one, on the processor, about 50 ms: then raise MaxNumberOfProcessingThreads.")]
+        public bool AppearanceGaze { get => appearanceGaze; set => SetProperty(ref appearanceGaze, value, nameof(AppearanceGaze)); }
+        private bool appearanceGaze;
     }
 }

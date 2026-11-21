@@ -195,7 +195,8 @@ Other messages:
 | `SetSource:n` | Which signal is used as eye position. |
 | `SetRef:n` | Which signal is subtracted as reference. |
 
-For both, `n` is 0 = none, 1 = pupil, 2 to 6 = corneal reflection 1 to 5. The defaults are pupil
+For both, `n` is 0 = none, 1 = pupil, 2 to 6 = corneal reflection 1 to 5, and for the source only, 7 =
+appearance (the webcam's [appearance gaze](webcam-tracking.md#appearance-gaze); the reference is then ignored). The defaults are pupil
 for the source and the first corneal reflection for the reference. For the pupil alone (a webcam),
 send `SetRef:0`; for dual Purkinje, the first reflection minus the one with the fourth Purkinje image
 (see [Calibration](calibration.md#which-method-to-use)).
@@ -247,6 +248,9 @@ it says what to choose in the settings. Set the width of the screen and the view
 the right angles, and the number of targets (5, 9 or 13), how far out they go, and how long each
 lasts. The positions are in degrees, up and right positive. At the end the subject looks at the
 center target, which becomes the zero reference.
+
+Choose the signal under **Eye signal** and **Minus**: the pupil minus a reflection, the pupil alone, or, with the
+WebcamSaccadeJS profile, **Appearance** (the webcam's [appearance gaze](webcam-tracking.md#appearance-gaze)).
 
 The result shows each target with the position the calibration gives for each eye. **Validate**
 shows the targets again (in a new random order) and compares them with the gaze: the mean and
